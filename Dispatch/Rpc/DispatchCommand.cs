@@ -75,7 +75,7 @@ public sealed class DispatchCommand
     /// <summary>
     /// 调用方真正的协议。网关把上游回包编成这个协议的 SSE 再交回入口。
     /// <see cref="WireFormat.Unspecified"/> 时仍回 <c>StreamingChunkDto</c>
-    /// （Tavern、ToApi 还没带这个字段）。
+    /// （WorldLine、ToApi 还没带这个字段）。
     /// </summary>
     [Key(8)] public WireFormat EdgeFormat { get; set; }
 
@@ -88,7 +88,7 @@ public sealed class DispatchCommand
 
     /// <summary>
     /// 给网关的请求分类器用的信号（见 <see cref="ClassifierSignals"/>），现在是这次请求的 HTTP 请求头。
-    /// null = edge 没转（内网调用、后台任务、还没升级的 Tavern / ToApi），网关对客户端一无所知；
+    /// null = edge 没转（内网调用、后台任务、还没升级的 WorldLine / ToApi），网关对客户端一无所知；
     /// 客户端一个白名单头都没带时<b>不是</b> null，而是一个 <see cref="ClassifierSignals.Headers"/> 为空的对象。
     /// </summary>
     [Key(10)] public ClassifierSignals? Signals { get; set; }

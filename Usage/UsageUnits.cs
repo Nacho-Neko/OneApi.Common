@@ -1,8 +1,8 @@
 namespace OneApi.Common.Usage;
 
 /// <summary>
-/// 计量单位常量。平台基线定价（Tavern <c>metering_pricing</c>）、
-/// 回合 commit（<c>TavernModelUsage.Unit</c>）与 usage kind 映射均以此为准。
+/// 计量单位常量。平台基线定价（WorldLine <c>metering_pricing</c>）、
+/// 回合 commit（<c>WorldLineModelUsage.Unit</c>）与 usage kind 映射均以此为准。
 /// </summary>
 public static class UsageUnits
 {

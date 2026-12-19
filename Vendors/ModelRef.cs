@@ -6,7 +6,7 @@ namespace OneApi.Common.Vendors;
 /// 不要只传一个"模型名"字符串。
 /// <list type="bullet">
 ///   <item><see cref="VendorPlug"/>：渠道 slug（Yomi <c>vendors.vendor_slug</c> / <c>queue_group</c>，
-///     Tavern <c>chat_sessions.model_vendor_plug</c>）。null = 用网关默认渠道。</item>
+///     WorldLine <c>chat_sessions.model_vendor_plug</c>）。null = 用网关默认渠道。</item>
 ///   <item><see cref="Model"/>：模型名。可以是对外别名（Yomi <c>model_aliases.alias</c>）
 ///     或上游真实模型名（<c>vendor_model</c>）；网关派发时按渠道解析。</item>
 /// </list>

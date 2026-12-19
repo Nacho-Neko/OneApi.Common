@@ -9,7 +9,7 @@ namespace OneApi.Common.Discovery;
 public sealed record OneApiGatewayInstance(string Host, int GrpcPort, string TelemetryServiceName);
 
 /// <summary>
-/// OneApi.Gateway 的注册。服务名固定 <see cref="OneApiGatewayChannel.ServiceName"/>，调用方（Yomi / Tavern 网关）经
+/// OneApi.Gateway 的注册。服务名固定 <see cref="OneApiGatewayChannel.ServiceName"/>，调用方（Yomi / WorldLine 网关）经
 /// <c>gwconsul:///Gateway</c> 按名字找到全部健康副本轮询；gRPC 健康检查；业务树上是 <c>oneapi/gateway</c>。
 /// </summary>
 /// <remarks>
