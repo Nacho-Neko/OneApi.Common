@@ -14,4 +14,6 @@ public static class CallerFormats
     public const string Anthropic = "anthropic";
     public const string Gemini = "gemini";
     public const string NovelAi = "novelai";
+    public const string OpenAiEmbeddings = "openai.embeddings";
+    public const string Rerank = "rerank";
 }

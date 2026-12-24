@@ -30,6 +30,15 @@ public enum WireFormat : byte
 
     /// <summary>NovelAI generate-image（"novelai"）。</summary>
     NovelAi = 6,
+
+    /// <summary>OpenAI Embeddings（"openai.embeddings"）。只有非流式，不和别的协议互转。</summary>
+    OpenAiEmbeddings = 7,
+
+    /// <summary>
+    /// 重排（"rerank"）：<c>{model, query, documents, top_n?}</c> → <c>{results:[{index, relevance_score}], usage}</c>。
+    /// 只有非流式，不和别的协议互转。
+    /// </summary>
+    Rerank = 8,
 }
 
 /// <summary><see cref="WireFormat"/> 与边界字符串（<see cref="CallerFormats"/>）的互转。</summary>
@@ -53,6 +62,8 @@ public static class WireFormats
             "anthropic" or "claude" => WireFormat.Anthropic,
             "gemini" or "google" => WireFormat.Gemini,
             "novelai" or "nai" => WireFormat.NovelAi,
+            "openai.embeddings" or "openai-embeddings" => WireFormat.OpenAiEmbeddings,
+            "rerank" => WireFormat.Rerank,
             _ => null,
         };
     }
@@ -69,6 +80,8 @@ public static class WireFormats
         WireFormat.Anthropic => CallerFormats.Anthropic,
         WireFormat.Gemini => CallerFormats.Gemini,
         WireFormat.NovelAi => CallerFormats.NovelAi,
+        WireFormat.OpenAiEmbeddings => CallerFormats.OpenAiEmbeddings,
+        WireFormat.Rerank => CallerFormats.Rerank,
         _ => string.Empty,
     };
 

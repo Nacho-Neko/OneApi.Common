@@ -99,18 +99,50 @@ public static class PublishedProviderCatalogReader
             if (models.Length == 0)
                 continue;
 
-            providers.Add(new PublishedProviderModels(providerId, models));
+            var formats = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var model in models)
+            {
+                if (IngestFormatOf(wire, model) is { } format)
+                    formats[model] = format;
+            }
+
+            providers.Add(new PublishedProviderModels(providerId, models) { IngestFormats = formats });
         }
 
         return providers;
     }
 
+    /// <summary>模型名前缀最长的那条，没有就用渠道默认的；和网关派发时认协议的规则一致。</summary>
+    private static string? IngestFormatOf(CatalogWire wire, string model)
+    {
+        var declared = (wire.ModelIngestFormats ?? [])
+            .Where(f => !string.IsNullOrWhiteSpace(f.Value) && model.StartsWith(f.Key, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(f => f.Key.Length)
+            .Select(f => f.Value)
+            .FirstOrDefault();
+        return declared ?? (string.IsNullOrWhiteSpace(wire.DefaultIngestFormat) ? null : wire.DefaultIngestFormat);
+    }
+
     private sealed class CatalogWire
     {
+        [JsonPropertyName("defaultIngestFormat")]
+        public string? DefaultIngestFormat { get; set; }
+
+        [JsonPropertyName("modelIngestFormats")]
+        public Dictionary<string, string?>? ModelIngestFormats { get; set; }
+
         [JsonPropertyName("models")]
         public List<string>? Models { get; set; }
     }
 }
 
 /// <summary>一个已发布供应商目录里的模型名。Id 是 Consul key 上的 providerId，不是 payload 字段。</summary>
-public sealed record PublishedProviderModels(string ProviderId, IReadOnlyList<string> Models);
+public sealed record PublishedProviderModels(string ProviderId, IReadOnlyList<string> Models)
+{
+    /// <summary>
+    /// 模型名 → 它收哪种请求（<see cref="Llm.CallerFormats"/> 的取值），对话、向量化、重排就靠它分。
+    /// 渠道没申报的不在里面。
+    /// </summary>
+    public IReadOnlyDictionary<string, string> IngestFormats { get; init; }
+        = new Dictionary<string, string>(StringComparer.Ordinal);
+}
