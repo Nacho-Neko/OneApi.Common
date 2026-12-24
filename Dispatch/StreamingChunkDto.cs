@@ -43,11 +43,28 @@ public partial class StreamingChunkDto
     [Key(10)] public decimal? Credits { get; set; }
 
     /// <summary>
-    /// 一个完整的上游内容块的 JSON，只在 <see cref="StreamingContentType.NativeBlock"/> 上有：
+    /// 上游给的一段原样 JSON。<see cref="StreamingContentType.NativeBlock"/> 上是一个完整的内容块：
     /// 上游自己执行的工具调用和它的结果（联网搜索的 <c>server_tool_use</c>、<c>web_search_tool_result</c>）。
-    /// 它们是回复的一部分，产品要显示搜了什么、要把整条回复存下来，所以原样带着，不拆成别的字段。
+    /// <see cref="StreamingContentType.Citation"/> 上是一条引用对象（Anthropic 的 <c>citations_delta.citation</c>）。
+    /// 它们是回复的一部分，产品要显示、要把整条回复存下来、下一轮要原样带回去，所以不拆成别的字段。
     /// </summary>
     [Key(11)] public string? NativeBlockJson { get; set; }
+
+    /// <summary>
+    /// 这一片是一个新内容块的第一片：上游把前一个块收了尾、另开了一个，哪怕两个块是同一种。
+    /// Anthropic 把正文拆成好几个 text 块，一条引用管的正好是它所在的那一块；不记断在哪里，
+    /// 引用就对不上它引的那句话，回复也没法原样带回给模型。
+    /// </summary>
+    [Key(12)] public bool NewBlock { get; set; }
+
+    /// <summary>
+    /// 被上游隐去内容的思考块（Anthropic 的 <c>redacted_thinking.data</c>），随 <see cref="StreamingContentType.Thinking"/> 帧带。
+    /// 以前这个契约里没有它，这种块经过平台管道就没了。
+    /// </summary>
+    [Key(13)] public string? RedactedThinkingData { get; set; }
+
+    /// <summary>停下来的详细说明，上游原文（Anthropic 的 <c>stop_details</c>：拒答是哪一类、为什么），和 <see cref="FinishReason"/> 同一帧。</summary>
+    [Key(14)] public string? StopDetailsJson { get; set; }
 
     public static StreamingChunkDto Failed(string message, string? code, Dictionary<string, string>? parms = null)
         => new()
@@ -89,4 +106,10 @@ public enum StreamingContentType : byte
 
     /// <summary>规范帧装不下的一整块内容，见 <see cref="StreamingChunkDto.NativeBlockJson"/>。数值和 ChatTransit 的同名项一致。</summary>
     NativeBlock = 5,
+
+    /// <summary>
+    /// 一条引用：它所在的那个正文块里的话引自哪里，引用对象在 <see cref="StreamingChunkDto.NativeBlockJson"/>。
+    /// 数值和 ChatTransit 的同名项一致。
+    /// </summary>
+    Citation = 6,
 }

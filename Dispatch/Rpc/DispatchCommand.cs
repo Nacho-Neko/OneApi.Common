@@ -92,4 +92,11 @@ public sealed class DispatchCommand
     /// 客户端一个白名单头都没带时<b>不是</b> null，而是一个 <see cref="ClassifierSignals.Headers"/> 为空的对象。
     /// </summary>
     [Key(10)] public ClassifierSignals? Signals { get; set; }
+
+    /// <summary>
+    /// 调用方自己存整条回复、下一轮原样发回（Yomi 的网页聊天）。为 true 时网关在两个方向都不丢签名：
+    /// 回包转协议时，挂在正文上的签名（Gemini）也写给它；请求转协议时，历史里的签名不管写在哪家的字段里都带给 Provider，
+    /// 别家的由 Provider 按出处拿掉。对外的调用方不带，回包形状不变。
+    /// </summary>
+    [Key(11)] public bool KeepsSignatures { get; set; }
 }
