@@ -42,6 +42,13 @@ public partial class StreamingChunkDto
     /// </summary>
     [Key(10)] public decimal? Credits { get; set; }
 
+    /// <summary>
+    /// 一个完整的上游内容块的 JSON，只在 <see cref="StreamingContentType.NativeBlock"/> 上有：
+    /// 上游自己执行的工具调用和它的结果（联网搜索的 <c>server_tool_use</c>、<c>web_search_tool_result</c>）。
+    /// 它们是回复的一部分，产品要显示搜了什么、要把整条回复存下来，所以原样带着，不拆成别的字段。
+    /// </summary>
+    [Key(11)] public string? NativeBlockJson { get; set; }
+
     public static StreamingChunkDto Failed(string message, string? code, Dictionary<string, string>? parms = null)
         => new()
         {
@@ -79,4 +86,7 @@ public enum StreamingContentType : byte
     Usage = 2,
     Thinking = 3,
     RawSse = 4,
+
+    /// <summary>规范帧装不下的一整块内容，见 <see cref="StreamingChunkDto.NativeBlockJson"/>。数值和 ChatTransit 的同名项一致。</summary>
+    NativeBlock = 5,
 }
