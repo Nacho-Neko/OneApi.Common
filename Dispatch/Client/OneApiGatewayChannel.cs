@@ -19,6 +19,9 @@ namespace OneApi.Common.Dispatch;
 /// <para>重连退避封在 10 秒。grpc-dotnet 默认封顶 120 秒，subchannel 一旦进退避，下游恢复了
 /// 也不会重连，直到进程重启。退避只在传入 <see cref="GrpcChannelOptions.HttpHandler"/>
 /// （而不是 HttpClient）时生效。</para>
+///
+/// <para>不配重试：网关不可达（<c>Unavailable</c>）就直接失败，由调用方报给用户。连接断在半路时网关可能
+/// 已经把请求派给了账号，再发一遍就是同一个请求在上游跑两次。</para>
 /// </summary>
 public static class OneApiGatewayChannel
 {
@@ -68,7 +71,7 @@ public static class OneApiGatewayChannel
         if (string.IsNullOrWhiteSpace(address))
             throw new ArgumentException("Address is required.", nameof(address));
 
-        var options = new GrpcChannelOptions { ServiceConfig = UnavailableRetryOnly() };
+        var options = new GrpcChannelOptions();
         ApplyTransport(options);
         return GrpcChannel.ForAddress(address, options);
     }
@@ -94,24 +97,5 @@ public static class OneApiGatewayChannel
     private static ServiceConfig RoundRobin() => new()
     {
         LoadBalancingConfigs = { new RoundRobinConfig() },
-        MethodConfigs = { UnavailableRetry() },
-    };
-
-    private static ServiceConfig UnavailableRetryOnly() => new()
-    {
-        MethodConfigs = { UnavailableRetry() },
-    };
-
-    private static MethodConfig UnavailableRetry() => new()
-    {
-        Names = { MethodName.Default },
-        RetryPolicy = new RetryPolicy
-        {
-            MaxAttempts = 3,
-            InitialBackoff = TimeSpan.FromMilliseconds(200),
-            MaxBackoff = TimeSpan.FromSeconds(3),
-            BackoffMultiplier = 2,
-            RetryableStatusCodes = { StatusCode.Unavailable },
-        },
     };
 }
